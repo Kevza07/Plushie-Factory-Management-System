@@ -1,0 +1,228 @@
+<!-- =============================================================== -->
+<!-- Project: Plushie Factory Management System                      -->
+<!-- RFID + DHT11                                                    -->
+<!-- Student: Kevin González Gutiérrez                               -->
+<!-- Date: 02/12/25                                                  -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Owner Panel - RFID and DHT11 System - Computing in Industry.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Exo:wght@300;400;500;600&family=Saira:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        .quick-access-owner-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .access-btn {
+            background: #343a40; /* Fondo oscuro común */
+            color: white;
+            border: 1px solid #4f289d;
+            padding: 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .access-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(106, 50, 228, 0.4);
+        }
+        
+        .access-btn i {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+            color: #00d4ff; /* Color de icono predeterminado */
+        }
+        
+        .access-btn span {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 5px;
+            color: #fff;
+        }
+        
+        .access-btn small {
+            color: #bbb;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        /* Colores específicos por sección */
+        .access-alerts i { color: #ff6b6b; } /* Rojo para Alertas */
+        .access-inventory i { color: #4aff80; } /* Verde para Inventario */
+        .access-reports i { color: #ffc107; } /* Amarillo para Reportes */
+        .access-tickets i { color: #00d4ff; } /* Azul/Cyan para Tickets */
+
+    </style>
+</head>
+
+<body class="dashboard-body">
+    <div id="particles-js"></div>
+
+    <header class="dashboard-header">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+        </div>
+        <div class="header-center">
+            <h1>Dashboard.</h1>
+        </div>
+        <div class="header-right">
+            <p>Welcome, {{ session['fullname'] }}.</p>
+        </div>
+    </header>
+
+    <div class="sidebar">
+        <ul>
+            <li><a href="{{ url_for('owner_dashboard') }}"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('sales') }}"><i class="fas fa-chart-line"></i><span>Sales</span></a></li>
+            <li><a href="{{ url_for('attendance') }}"><i class="fas fa-user-check"></i><span>Attendance</span></a></li>
+            <li><a href="{{ url_for('inventory') }}"><i class="fas fa-boxes"></i><span>Inventory</span></a></li>
+            <li><a href="{{ url_for('production') }}"><i class="fas fa-industry"></i><span>Production</span></a></li>
+            <li><a href="{{ url_for('monitoring') }}"><i class="fas fa-thermometer-half"></i><span>Monitoring</span></a></li>
+            <li><a href="{{ url_for('statistics') }}"><i class="fas fa-chart-bar"></i><span>Statistics</span></a></li>
+            <li><a href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i><span>Reports</span></a></li>
+            <li><a href="{{ url_for('alerts') }}"><i class="fas fa-bell"></i><span>Alerts</span></a></li>
+            <li><a href="{{ url_for('notices') }}"><i class="fas fa-bullhorn"></i><span>Notices</span></a></li>
+            <li><a href="{{ url_for('tickets') }}"><i class="fas fa-headset"></i><span>Tickets</span></a></li>
+            <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h1>Welcome to the "Los Peluches" control panel.</h1>
+
+        <div class="plushie-carousel-container">
+            <div class="carousel-track">
+                <img src="{{ url_for('static', filename='imagenes/peluche1.png') }}" alt="plushie1" class="plushie-slide">
+                <img src="{{ url_for('static', filename='imagenes/peluche2.png') }}" alt="plushie2" class="plushie-slide">
+                <img src="{{ url_for('static', filename='imagenes/peluche3.png') }}" alt="plushie3" class="plushie-slide">
+                <img src="{{ url_for('static', filename='imagenes/peluche4.png') }}" alt="plushie4" class="plushie-slide">
+                <img src="{{ url_for('static', filename='imagenes/peluche5.png') }}" alt="plushie5" class="plushie-slide">
+                <img src="{{ url_for('static', filename='imagenes/peluche6.png') }}" alt="plushie6" class="plushie-slide">
+                <img src="{{ url_for('static', filename='imagenes/peluche7.png') }}" alt="plushie7" class="plushie-slide">
+                <img src="{{ url_for('static', filename='imagenes/peluche8.png') }}" alt="plushie8" class="plushie-slide">
+                <img src="{{ url_for('static', filename='imagenes/peluche9.jpg') }}" alt="plushie9" class="plushie-slide">
+                <img src="{{ url_for('static', filename='imagenes/peluche10.jpg') }}" alt="plushie10" class="plushie-slide">
+            </div>
+        </div>
+
+        <div class="company-description-card">
+            <h2>About the plush factory.</h2>
+            <p>
+                "Los Peluches" is dedicated to creating high-quality plush toys,
+                combining traditional craftsmanship with advanced industrial technology.
+                Our integrated system uses RFID for employee tracking and DHT sensors
+                for environmental monitoring of the warehouse.
+            </p>
+            <p>
+                Use the side menu to access key areas: sales, inventory,
+                production, and monitoring, and review your company's performance.
+            </p>
+        </div>
+
+        <div class="quick-access-owner-grid">
+            
+            <a href="{{ url_for('alerts') }}" class="access-btn access-alerts">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>Alerts & warnings.</span>
+                <small>View critical system events.</small>
+            </a>
+
+            <a href="{{ url_for('inventory') }}" class="access-btn access-inventory">
+                <i class="fas fa-boxes"></i>
+                <span>Inventory management.</span>
+                <small>Check materials and stock levels.</small>
+            </a>
+
+            <a href="{{ url_for('reports') }}" class="access-btn access-reports">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports & statistics.</span>
+                <small>Generate sales and production reports.</small>
+            </a>
+            
+            <a href="{{ url_for('tickets') }}" class="access-btn access-tickets">
+                <i class="fas fa-headset"></i>
+                <span>Tickets & sales history.</span>
+                <small>Review past transactions and tickets.</small>
+            </a>
+            
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS('particles-js', {
+                "particles": {
+                    "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                    "color": { "value": "#6a32e4" },
+                    "shape": { "type": "polygon", "polygon": { "nb_sides": 6 } },
+                    "opacity": { "value": 0.7, "random": true },
+                    "size": { "value": 4, "random": true },
+                    "line_linked": { "enable": true, "distance": 120, "color": "#6a32e4", "opacity": 0.5, "width": 1 },
+                    "move": { "enable": true, "speed": 2 }
+                },
+                "interactivity": {
+                    "events": { "onhover": { "enable": true, "mode": "repulse" }, "onclick": { "enable": true, "mode": "push" } }
+                },
+                "retina_detect": true
+            });
+        });
+    </script>
+
+    <script>
+        const sidebar = document.querySelector('.sidebar');
+
+        document.addEventListener('mousemove', (e) => {
+            if (e.clientX <= 10) {
+                sidebar.classList.add('open');
+            } else if (e.clientX > 210) {
+                sidebar.classList.remove('open');
+            }
+        });
+
+        const track = document.querySelector('.carousel-track');
+        const slides = document.querySelectorAll('.plushie-slide');
+        const slideInterval = 3000;
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        function moveSlide() {
+            const offset = currentSlide * -10;
+            track.style.transform = `translateX(${offset}%)`;
+        }
+
+        function nextSlide() {
+            currentSlide++;
+            if (currentSlide === totalSlides) {
+                currentSlide = 0;
+            }
+            moveSlide();
+        }
+
+        setInterval(nextSlide, slideInterval);
+    </script>
+
+</body>
+</html>

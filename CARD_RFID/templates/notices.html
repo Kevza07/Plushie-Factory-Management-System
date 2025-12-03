@@ -1,0 +1,254 @@
+<!-- =============================================================== -->
+<!-- Project: Plushie Factory Management System                      -->
+<!-- RFID + DHT11                                                    -->
+<!-- Student: Kevin González Gutiérrez                               -->
+<!-- Date: 02/12/25                                                  -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notices Panel - RFID and DHT11 System - Computing in Industry.</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Exo:wght@300;400;500;600&family=Saira:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        .sales-pos-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            width: 95%;
+            max-width: 1400px;
+            margin: 30px auto;
+            align-items: start;
+        }
+
+        .product-selection-panel {
+            padding: 30px;
+            margin-top: 30px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .product-selection-panel h1 {
+            font-size: 1.6rem;
+            color: #000;
+            margin-bottom: 10px;
+        }
+
+        .product-selection-panel p {
+            color: #000;
+            font-size: 1.05rem;
+            margin-top: -5px;
+        }
+
+        .form-container.card {
+            background: #343a40;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 25px;
+        }
+
+        .form-container h3 {
+            color: #fff;
+            font-family: 'Exo', sans-serif;
+            margin-bottom: 10px;
+        }
+
+        .form-container label {
+            color: white;
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .form-container .form-control {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+        }
+
+        .form-container .login-btn {
+            background: #6a32e4;
+            color: white;
+            border: 1px solid #6a32e4;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(106, 50, 228, 0.5);
+        }
+
+        .form-container .login-btn:hover {
+            background: #4f289d;
+            transform: scale(1.03);
+            box-shadow: 0 0 25px rgba(106, 50, 228, 0.9);
+        }
+
+        .sale-ticket-panel {
+            position: sticky;
+            top: 100px;
+            background: #343a40;
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            min-width: 500px;
+        }
+
+        .sale-ticket-panel h2 {
+            color: #fff;
+            text-align: center;
+            font-family: 'Exo', sans-serif;
+            margin-bottom: 15px;
+        }
+
+        .notice-card {
+            background: #2e3236;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 5px solid #6a32e4;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .notice-card h3 {
+            margin: 0;
+            color: #6a32e4;
+            font-family: 'Exo', sans-serif;
+        }
+
+        .notice-card p {
+            color: #ddd;
+            margin: 6px 0;
+        }
+
+        .notice-date {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+    <div id="particles-js"></div>
+
+    <header class="dashboard-header">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='imagenes/logo.png') }}" class="logo">
+        </div>
+        <div class="header-center">
+            <h1>Notices.</h1>
+        </div>
+        <div class="header-right">
+            <p>Welcome, {{ session['fullname'] }}.</p>
+        </div>
+    </header>
+
+    <div class="sidebar">
+        <ul>
+            {% if session.get('role') == 'owner' %}
+            
+                <li><a href="{{ url_for('owner_dashboard') }}"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="active"><a href="{{ url_for('sales') }}"><i class="fas fa-chart-line"></i><span>Sales</span></a></li>
+                <li><a href="{{ url_for('attendance') }}"><i class="fas fa-user-check"></i><span>Attendance</span></a></li>
+                <li><a href="{{ url_for('inventory') }}"><i class="fas fa-boxes"></i><span>Inventory</span></a></li>
+                <li><a href="{{ url_for('production') }}"><i class="fas fa-industry"></i><span>Production</span></a></li>
+                <li><a href="{{ url_for('monitoring') }}"><i class="fas fa-thermometer-half"></i><span>Monitoring</span></a></li>
+                <li><a href="{{ url_for('statistics') }}"><i class="fas fa-chart-bar"></i><span>Statistics</span></a></li>
+                <li><a href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i><span>Reports</span></a></li>
+                <li><a href="{{ url_for('alerts') }}"><i class="fas fa-bell"></i><span>Alerts</span></a></li>
+                <li><a href="{{ url_for('notices') }}"><i class="fas fa-bullhorn"></i><span>Notices</span></a></li>
+                <li><a href="{{ url_for('tickets') }}"><i class="fas fa-headset"></i><span>Tickets</span></a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+
+            {% elif session.get('role') == 'employee' %}
+            
+                <li><a href="{{ url_for('employee_dashboard') }}"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="active"><a href="{{ url_for('sales') }}"><i class="fas fa-chart-line"></i><span>Sales</span></a></li>
+                <li><a href="{{ url_for('production') }}"><i class="fas fa-industry"></i><span>Production</span></a></li>
+                <li><a href="{{ url_for('notices') }}"><i class="fas fa-bullhorn"></i><span>Notices</span></a></li>
+                <li><a href="{{ url_for('tickets') }}"><i class="fas fa-headset"></i><span>Tickets</span></a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+                
+            {% endif %}
+        </ul>
+    </div>
+
+    <div class="main-content sales-pos-layout">
+
+        <div class="product-selection-panel">
+            <h1>Internal notices.</h1>
+            <p>Announcements for staff and management.</p>
+
+            {% if can_add %}
+            <div class="form-container card">
+                <h3>Publish a new notice.</h3>
+                <form action="{{ url_for('add_notice') }}" method="POST">
+                    <label>Title:</label>
+                    <input type="text" class="form-control" name="title" required>
+
+                    <label>Content:</label>
+                    <textarea class="form-control" name="content" rows="5" required></textarea>
+
+                    <button type="submit" class="login-btn">Publish Notice</button>
+                </form>
+            </div>
+            {% else %}
+            <p style="color:#333; margin-top:20px;">
+                Only the Owner can publish new notices.
+            </p>
+            {% endif %}
+
+        </div>
+
+        <div class="sale-ticket-panel">
+            <h2>Recent notices.</h2>
+
+            {% for notice in notices %}
+                <div class="notice-card">
+                    <h3>{{ notice.title }}.</h3>
+                    <p>{{ notice.content }}.</p>
+                    <div class="notice-date">{{ notice.date }}</div>
+                </div>
+            {% else %}
+                <p style="text-align:center; color:#ccc;">No notices published yet.</p>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS('particles-js', {
+            "particles": { "number": { "value": 80 }, "color": { "value": "#6a32e4" },
+                "shape": { "type": "polygon", "polygon": { "nb_sides": 6 }},
+                "opacity": { "value": 0.7, "random": true },
+                "size": { "value": 4, "random": true },
+                "line_linked": { "enable": true, "distance": 120, "color": "#6a32e4" },
+                "move": { "enable": true, "speed": 2 }
+            }
+        });
+
+        const sidebar = document.querySelector('.sidebar');
+        document.addEventListener('mousemove', e => {
+            if (e.clientX <= 10) sidebar.classList.add('open');
+            else if (e.clientX > 210) sidebar.classList.remove('open');
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!-- =============================================================== -->
+<!-- Project: Plushie Factory Management System                      -->
+<!-- RFID + DHT11                                                    -->
+<!-- Student: Kevin González Gutiérrez                               -->
+<!-- Date: 02/12/25                                                  -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Panel - DHT11 Sensor - Computing in Industry.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Exo:wght@300;400;500;600&family=Saira:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        .monitoring-layout {
+            width: 80%;
+            max-width: 1000px;
+            margin: 50px auto;
+            text-align: center;
+        }
+        
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .dht-card {
+            background: #343a40;
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            border: 1px solid #6a32e4;
+            transition: transform 0.3s;
+        }
+
+        .dht-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .dht-card .icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #00d4ff;
+        }
+
+        .dht-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .dht-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4aff80;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            margin-top: 15px;
+            text-transform: uppercase;
+        }
+
+        .status-Normal {
+            background-color: #4aff80;
+            color: #1e3d23;
+        }
+
+        .status-High, .status-Low {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        
+        .status-No {
+            background-color: #ccc;
+            color: #333;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+    <div id="particles-js"></div>
+
+    <header class="dashboard-header">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+        </div>
+        <div class="header-center">
+            <h1>Monitoring.</h1>
+        </div>
+        <div class="header-right">
+            <p>Welcome, {{ session['fullname'] }}.</p>
+        </div>
+    </header>
+
+    <div class="sidebar">
+        <ul>
+            <li><a href="{{ url_for('owner_dashboard') }}"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('sales') }}"><i class="fas fa-chart-line"></i><span>Sales</span></a></li>
+            <li><a href="{{ url_for('attendance') }}"><i class="fas fa-user-check"></i><span>Attendance</span></a></li>
+            <li><a href="{{ url_for('inventory') }}"><i class="fas fa-boxes"></i><span>Inventory</span></a></li>
+            <li><a href="{{ url_for('production') }}"><i class="fas fa-industry"></i><span>Production</span></a></li>
+            <li class="active"><a href="{{ url_for('monitoring') }}"><i class="fas fa-thermometer-half"></i><span>Monitoring</span></a></li>
+            <li><a href="{{ url_for('statistics') }}"><i class="fas fa-chart-bar"></i><span>Statistics</span></a></li>
+            <li><a href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i><span>Reports</span></a></li>
+            <li><a href="{{ url_for('alerts') }}"><i class="fas fa-bell"></i><span>Alerts</span></a></li>
+            <li><a href="{{ url_for('notices') }}"><i class="fas fa-bullhorn"></i><span>Notices</span></a></li>
+            <li><a href="{{ url_for('tickets') }}"><i class="fas fa-headset"></i><span>Tickets</span></a></li>
+            <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content monitoring-layout">
+        <h1>Warehouse environmental conditions (DHT11).</h1>
+        <p>Real-time data for storage conditions.</p>
+        <p>Last updated: {{ dht.recorded_at }}.</p>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages-container" style="width: 100%;">
+                {% for category, message in messages %}
+                    <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="monitoring-grid">
+            
+            <div class="dht-card">
+                <i class="fas fa-thermometer-half icon"></i>
+                <h3>Temperature.</h3>
+                <div class="value">{{ "%.1f"|format(dht.temperature) }}°C</div>
+            </div>
+
+            <div class="dht-card">
+                <i class="fas fa-water icon"></i>
+                <h3>Humidity.</h3>
+                <div class="value">{{ "%.1f"|format(dht.humidity) }}%</div>
+            </div>
+
+            <div class="dht-card">
+                <i class="fas fa-info-circle icon"></i>
+                <h3>Status.</h3>
+                <div class="status-badge status-{{ dht.status.split(' ')[0] }}">
+                    {{ dht.status }}
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS('particles-js', {
+                "particles": { "number": { "value": 80 }, "color": { "value": "#6a32e4" },
+                    "shape": { "type": "polygon", "polygon": { "nb_sides": 6 }},
+                    "opacity": { "value": 0.7, "random": true },
+                    "size": { "value": 4, "random": true },
+                    "line_linked": { "enable": true, "distance": 120, "color": "#6a32e4" },
+                    "move": { "enable": true, "speed": 2 }
+                }
+            });
+        });
+
+        const sidebar = document.querySelector('.sidebar');
+        document.addEventListener('mousemove', e => {
+            if (e.clientX <= 10) sidebar.classList.add('open');
+            else if (e.clientX > 210) sidebar.classList.remove('open');
+        });
+        
+        setInterval(() => {
+            window.location.reload();
+        }, 10000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!-- =============================================================== -->
+<!-- Project: Plushie Factory Management System                      -->
+<!-- RFID + DHT11                                                    -->
+<!-- Student: Kevin González Gutiérrez                               -->
+<!-- Date: 02/12/25                                                  -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Employee Panel - RFID and DHT11 System - Computing in Industry.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Exo:wght@300;400;500;600&family=Saira:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+    <style>
+        /* =============================================================== */
+        /* EMPLOYEE DASHBOARD LAYOUT & CARDS */
+        /* =============================================================== */
+        .employee-dashboard-layout {
+            width: 95%;
+            max-width: 1200px;
+            margin: 50px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        /* Título Principal */
+        .welcome-message {
+            width: 100%;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            color: #000;
+        }
+
+        .welcome-message h1 {
+            font-size: 2.8rem;
+            color: #6a32e4; /* Morado principal */
+            margin-bottom: 5px;
+            font-family: 'Bebas Neue', sans-serif;
+            letter-spacing: 2px;
+        }
+
+        .welcome-message p {
+            font-size: 1.2rem;
+            color: #333;
+        }
+        
+        /* Grid para las tarjetas de información y RFID */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Dos columnas */
+            gap: 20px;
+            width: 100%;
+        }
+
+        .employee-info-card {
+            background: #343a40; /* Fondo oscuro */
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s;
+            height: fit-content;
+        }
+        
+        .employee-info-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .employee-info-card h2 {
+            color: #00d4ff; /* Azul para títulos de tarjeta */
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.2);
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        /* Estilos de lista de información */
+        .info-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item {
+            padding: 10px 0;
+            border-bottom: 1px dashed #555;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr; /* 2 columnas para etiqueta y valor */
+            font-size: 1rem;
+            text-align: left;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item .label {
+            font-weight: 600;
+            color: #9b5de5; /* Morado claro para etiquetas */
+        }
+        
+        /* Estilos para estado RFID */
+        .rfid-status-card h2 {
+             color: #4aff80; /* Verde para RFID */
+             border-bottom-color: rgba(74, 255, 128, 0.2);
+        }
+        
+        .rfid-status-card p {
+            font-size: 1.1rem;
+            margin: 15px 0;
+        }
+        
+        .rfid-status-card p:nth-child(2) {
+             color: #4aff80;
+             font-weight: 600;
+        }
+        
+        .rfid-status-card p:nth-child(3) {
+             color: #fff;
+             font-size: 0.95rem;
+        }
+        
+        /* Estilos para Acceso Rápido */
+        .quick-access-card {
+            grid-column: 1 / -1; /* Ocupa todo el ancho */
+            text-align: center;
+        }
+        
+        .quick-access-links {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            gap: 20px;
+        }
+        
+        .quick-access-links .login-btn {
+            width: 100%;
+            padding: 12px 10px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        /* Media Query para móvil */
+        @media (max-width: 800px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .quick-access-card {
+                grid-column: auto;
+            }
+            .quick-access-links {
+                flex-direction: column;
+            }
+            .employee-info-card, .welcome-message {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+    <div id="particles-js"></div>
+
+    <header class="dashboard-header">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+        </div>
+        <div class="header-center">
+            <h1>DASHBOARD.</h1>
+        </div>
+        <div class="header-right">
+            <p>Welcome, {{ session['fullname'] }}.</p>
+        </div>
+    </header>
+
+    <div class="sidebar">
+        <ul>
+            <li class="active"><a href="{{ url_for('employee_dashboard') }}"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('sales') }}"><i class="fas fa-chart-line"></i><span>Sales</span></a></li>
+            <li><a href="{{ url_for('production') }}"><i class="fas fa-industry"></i><span>Production</span></a></li>
+            <li><a href="{{ url_for('notices') }}"><i class="fas fa-bullhorn"></i><span>Notices</span></a></li>
+            <li><a href="{{ url_for('tickets') }}"><i class="fas fa-headset"></i><span>Tickets</span></a></li>
+            <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content employee-dashboard-layout">
+        
+        <div class="welcome-message">
+            <h1>Hello, {{ session['fullname'] }}.</h1>
+            <p>Welcome to the "Los Peluches" employee work area.</p>
+        </div>
+
+        <div class="info-grid">
+            
+            <div class="employee-info-card account-info-card">
+                <h2><i class="fas fa-user-circle"></i> Your account information.</h2>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="label">Full name:</span>
+                        <span>{{ session['fullname'] }}.</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Username:</span>
+                        <span>{{ session['user'] }}.</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Role:</span>
+                        <span>{{ session['role'] | capitalize }}.</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">Key function:</span>
+                        <span>Sales and production tracking.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="employee-info-card rfid-status-card">
+                <h2><i class="fas fa-fingerprint"></i> RFID attendance status.</h2>
+                
+                <div style="margin: 10px 0;">
+                    <p style="color: #9b5de5; font-size: 1rem; margin-bottom: 5px;">Last check-in:</p>
+                    <p style="color: #4aff80; font-size: 1.8rem; font-weight: 700; margin: 0;">
+                        {{ attendance_status.entry }}
+                    </p>
+                </div>
+                
+                <div style="margin: 10px 0;">
+                    <p style="color: #9b5de5; font-size: 1rem; margin-bottom: 5px;">Last check-out:</p>
+                    <p style="color: white; font-size: 1.2rem; font-weight: 700; margin: 0;">
+                        {{ attendance_status.exit }}
+                    </p>
+                </div>
+
+                <p style="color: white; font-size: 1rem; margin-top: 10px;">
+                    Please approach the RFID reader to register your attendance.
+                </p>
+            </div>
+            
+            <div class="employee-info-card quick-access-card">
+                <h2><i class="fas fa-rocket"></i> Quick access.</h2>
+                <div class="quick-access-links">
+                    <a href="{{ url_for('sales') }}" class="login-btn">
+                        <i class="fas fa-chart-line"></i><span> Sales POS.</span>
+                    </a>
+                    <a href="{{ url_for('production') }}" class="login-btn">
+                        <i class="fas fa-industry"></i><span> Register lot.</span>
+                    </a>
+                    <a href="{{ url_for('notices') }}" class="login-btn">
+                        <i class="fas fa-bullhorn"></i><span> View notices.</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS('particles-js', {
+                "particles": {
+                    "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                    "color": { "value": "#6a32e4" },
+                    "shape": { "type": "polygon", "polygon": { "nb_sides": 6 } },
+                    "opacity": { "value": 0.7, "random": true },
+                    "size": { "value": 4, "random": true },
+                    "line_linked": { "enable": true, "distance": 120, "color": "#6a32e4", "opacity": 0.5, "width": 1 },
+                    "move": { "enable": true, "speed": 2 }
+                },
+                "interactivity": {
+                    "events": { "onhover": { "enable": true, "mode": "repulse" }, "onclick": { "enable": true, "mode": "push" } }
+                },
+                "retina_detect": true
+            });
+        });
+    </script>
+
+    <script>
+        const sidebar = document.querySelector('.sidebar');
+        document.addEventListener('mousemove', (e) => {
+            if (e.clientX <= 10) {
+                sidebar.classList.add('open');
+            } else if (e.clientX > 210) {
+                sidebar.classList.remove('open');
+            }
+        });
+
+        setInterval(() => {
+            window.location.reload();
+        }, 5000);
+        
+    </script>
+</body>
+</html>

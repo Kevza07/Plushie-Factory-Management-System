@@ -1,0 +1,250 @@
+<!-- =============================================================== -->
+<!-- Project: Plushie Factory Management System                      -->
+<!-- RFID + DHT11                                                    -->
+<!-- Student: Kevin González Gutiérrez                               -->
+<!-- Date: 02/12/25                                                  -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistics Panel - RFID and DHT11 System - Computing in Industry.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Exo:wght@300;400;500;600&family=Saira:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        .stats-grid {
+            grid-template-columns: 1fr;
+            display: grid;
+            gap: 50px;
+            width: 95%;
+            max-width: 1400px;
+            margin: 30px auto;
+        }
+
+        .stats-chart-card {
+            background: #ffffff;
+            color: #000000;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            height: 400px;
+        }
+        .stats-chart-card h3 {
+            color: #6a32e4;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+    <div id="particles-js"></div>
+
+    <header class="dashboard-header">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+        </div>
+        <div class="header-center">
+            <h1>Statistics.</h1>
+        </div>
+        <div class="header-right">
+            <p>Welcome, {{ session['fullname'] }}.</p>
+        </div>
+    </header>
+
+    <div class="sidebar">
+        <ul>
+            <li><a href="{{ url_for('owner_dashboard') }}"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+            <li><a href="{{ url_for('sales') }}"><i class="fas fa-chart-line"></i><span>Sales</span></a></li>
+            <li><a href="{{ url_for('attendance') }}"><i class="fas fa-user-check"></i><span>Attendance</span></a></li>
+            <li><a href="{{ url_for('inventory') }}"><i class="fas fa-boxes"></i><span>Inventory</span></a></li>
+            <li><a href="{{ url_for('production') }}"><i class="fas fa-industry"></i><span>Production</span></a></li>
+            <li><a href="{{ url_for('monitoring') }}"><i class="fas fa-thermometer-half"></i><span>Monitoring</span></a></li>
+            <li class="active"><a href="{{ url_for('statistics') }}"><i class="fas fa-chart-bar"></i><span>Statistics</span></a></li>
+            <li><a href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i><span>Reports</span></a></li>
+            <li><a href="{{ url_for('alerts') }}"><i class="fas fa-bell"></i><span>Alerts</span></a></li>
+            <li><a href="{{ url_for('notices') }}"><i class="fas fa-bullhorn"></i><span>Notices</span></a></li>
+            <li><a href="{{ url_for('tickets') }}"><i class="fas fa-headset"></i><span>Tickets</span></a></li>
+            <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <h1>System performance overview.</h1>
+        
+        <div class="stats-grid">
+            
+            <div class="stats-chart-card">
+                <h3>Monthly revenue trend.</h3>
+                <canvas id="salesChart"></canvas>
+            </div>
+            
+            <div class="stats-chart-card">
+                <h3>Top selling plushies.</h3>
+                <canvas id="volumeChart"></canvas>
+            </div>
+
+            <div class="stats-chart-card">
+                <h3>Material stock status.</h3>
+                <canvas id="inventoryChart"></canvas>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let salesChartInstance = null;
+        let volumeChartInstance = null;
+        let inventoryChartInstance = null;
+
+        function fetchAndDrawCharts() {
+            fetch('{{ url_for("get_stats_data") }}')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        console.error('Error fetching stats:', data.error);
+                        return;
+                    }
+                    
+                    drawSalesChart(data.monthly_sales);
+                    drawVolumeChart(data.product_volumes);
+                    drawInventoryChart(data.material_stock_levels);
+                })
+                .catch(error => console.error('AJAX Error:', error));
+        }
+
+        function drawSalesChart(salesData) {
+            if (salesChartInstance) {
+                salesChartInstance.destroy();
+            }
+
+            const labels = salesData.map(d => d.month);
+            const revenue = salesData.map(d => d.revenue);
+            
+            salesChartInstance = new Chart(document.getElementById('salesChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: revenue,
+                        borderColor: '#9b5de5',
+                        backgroundColor: 'rgba(155, 93, 229, 0.1)',
+                        tension: 0.3,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Revenue ($)' } }
+                    }
+                }
+            });
+        }
+
+        function drawVolumeChart(volumeData) {
+            if (volumeChartInstance) {
+                volumeChartInstance.destroy();
+            }
+
+            const labels = volumeData.map(d => d.name);
+            const quantities = volumeData.map(d => d.sold);
+            
+            volumeChartInstance = new Chart(document.getElementById('volumeChart'), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Units Sold',
+                        data: quantities,
+                        backgroundColor: [
+                            '#00d4ff', '#4aff80', '#ff6b6b', '#ffc107', '#6a32e4'
+                        ],
+                        borderColor: '#333',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        function drawInventoryChart(inventoryData) {
+            if (inventoryChartInstance) {
+                inventoryChartInstance.destroy();
+            }
+            
+            const labels = inventoryData.map(d => d.name);
+            const currentStock = inventoryData.map(d => d.stock);
+            const minStock = inventoryData.map(d => d.min);
+            
+            const dataSets = {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Current Stock',
+                        data: currentStock,
+                        backgroundColor: '#6a32e4',
+                        stack: 'stock'
+                    },
+                    {
+                        label: 'Minimum Gap (Critical)',
+                        data: inventoryData.map(d => Math.max(0, d.min - d.stock)), 
+                        backgroundColor: '#ff6b6b',
+                        stack: 'stock'
+                    }
+                ]
+            };
+
+            inventoryChartInstance = new Chart(document.getElementById('inventoryChart'), {
+                type: 'bar', 
+                data: dataSets,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y', 
+                    scales: {
+                        x: { stacked: true, title: { display: true, text: 'Units' } },
+                        y: { stacked: true }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', fetchAndDrawCharts);
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS('particles-js', {
+            "particles": { "number": { "value": 80 }, "color": { "value": "#6a32e4" },
+                "shape": { "type": "polygon", "polygon": { "nb_sides": 6 }},
+                "opacity": { "value": 0.7, "random": true },
+                "size": { "value": 4, "random": true },
+                "line_linked": { "enable": true, "distance": 120, "color": "#6a32e4" },
+                "move": { "enable": true, "speed": 2 }
+            }
+        });
+
+        const sidebar = document.querySelector('.sidebar');
+        document.addEventListener('mousemove', e => {
+            if (e.clientX <= 10) sidebar.classList.add('open');
+            else if (e.clientX > 210) sidebar.classList.remove('open');
+        });
+    </script>
+</body>
+</html>

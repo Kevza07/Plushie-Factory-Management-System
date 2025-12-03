@@ -1,0 +1,168 @@
+<!-- =============================================================== -->
+<!-- Project: Plushie Factory Management System                      -->
+<!-- RFID + DHT11                                                    -->
+<!-- Student: Kevin González Gutiérrez                               -->
+<!-- Date: 02/12/25                                                  -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Register Panel - RFID and DHT11 System - Computing in Industry.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        .register-box h2 {
+            color: #4aff80;
+            text-shadow: 0 0 15px rgba(74, 255, 128, 0.5);
+        }
+        .register-box p, 
+        .register-box .input-group label,
+        .register-box .signup-link {
+            color: rgba(74, 255, 128, 0.7);
+        }
+        .register-box .input-field {
+            color: #4aff80;
+            border-bottom-color: rgba(74, 255, 128, 0.3);
+        }
+        .register-box .glow-line,
+        .register-box .input-field:focus ~ .glow-line {
+            background: linear-gradient(90deg, transparent, rgba(74, 255, 128, 0.5), #4aff80, rgba(74, 255, 128, 0.5), transparent);
+        }
+        .register-box .input-field:focus ~ .glow-line {
+            box-shadow: 0 0 10px rgba(74, 255, 128, 0.7);
+        }
+        .register-box .input-field:focus ~ label,
+        .register-box .input-field:valid ~ label {
+            color: #4aff80;
+            text-shadow: 0 0 5px rgba(74, 255, 128, 0.5);
+        }
+        .register-btn {
+            border: 1px solid #4aff80;
+            color: #4aff80;
+        }
+        .register-btn:hover {
+            background: rgba(74, 255, 128, 0.1);
+            box-shadow: 0 0 20px rgba(74, 255, 128, 0.5), inset 0 0 10px rgba(74, 255, 128, 0.3);
+        }
+        .register-btn .btn-glow {
+            background: linear-gradient(90deg, transparent, rgba(74, 255, 128, 0.2), rgba(74, 255, 128, 0.3), rgba(74, 255, 128, 0.2), transparent);
+        }
+        .register-box a {
+            color: #4aff80;
+        }
+        .register-box a:hover {
+            text-shadow: 0 0 5px rgba(74, 255, 128, 0.7);
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+
+    <div class="container">
+        <div class="form-box register-box">
+            <h2>Register</h2>
+            <p>Create your new account</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="/register">
+                <div class="input-group">
+                    <input type="text" id="fullname" name="fullname" required class="input-field">
+                    <label for="fullname">Full name</label>
+                    <div class="glow-line"></div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="username" name="username" required class="input-field">
+                    <label for="username">Username</label>
+                    <div class="glow-line"></div>
+                </div>
+
+                <div class="input-group">
+                    <input type="email" id="email" name="email" required class="input-field">
+                    <label for="email">Email address</label>
+                    <div class="glow-line"></div>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" id="password" name="password" required class="input-field">
+                    <label for="password">Password</label>
+                    <div class="glow-line"></div>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" id="confirm_password" name="confirm_password" required class="input-field">
+                    <label for="confirm_password">Confirm password</label>
+                    <div class="glow-line"></div>
+                </div>
+
+                <button type="submit" class="login-btn register-btn">
+                    <span>REGISTER</span>
+                    <div class="btn-glow"></div>
+                </button>
+
+                <div class="signup-link">
+                    Already have an account? <a href="{{ url_for('login') }}">Sign In</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS('particles-js', {
+                "particles": {
+                    "number": { "value": 100, "density": { "enable": true, "value_area": 800 } },
+                    "color": { "value": "#4aff80" },
+                    "shape": { "type": "circle" },
+                    "opacity": {
+                        "value": 0.8,
+                        "random": true,
+                        "anim": { "enable": true, "speed": 1, "opacity_min": 0.4, "sync": false }
+                    },
+                    "size": {
+                        "value": 5,
+                        "random": true,
+                        "anim": { "enable": true, "speed": 2, "size_min": 1, "sync": false }
+                    },
+                    "line_linked": { "enable": true, "distance": 150, "color": "#4aff80", "opacity": 0.6, "width": 1.5 },
+                    "move": {
+                        "enable": true, "speed": 2, "direction": "none",
+                        "random": true, "straight": false, "out_mode": "out", "bounce": false,
+                        "attract": { "enable": true, "rotateX": 600, "rotateY": 1200 }
+                    }
+                },
+                "interactivity": {
+                    "detect_on": "canvas",
+                    "events": {
+                        "onhover": { "enable": true, "mode": "repulse" },
+                        "onclick": { "enable": true, "mode": "push" },
+                        "resize": true
+                    },
+                    "modes": {
+                        "grab": { "distance": 400, "line_linked": { "opacity": 1 } },
+                        "repulse": { "distance": 100, "duration": 0.4 },
+                        "push": { "particles_nb": 4 }
+                    }
+                },
+                "retina_detect": true
+            });
+        });
+    </script>
+</body>
+</html>

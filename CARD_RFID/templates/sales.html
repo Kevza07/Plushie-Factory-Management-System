@@ -1,0 +1,197 @@
+<!-- =============================================================== -->
+<!-- Project: Plushie Factory Management System                      -->
+<!-- RFID + DHT11                                                    -->
+<!-- Student: Kevin González Gutiérrez                               -->
+<!-- Date: 02/12/25                                                  -->
+<!-- =============================================================== -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Panel - RFID and DHT11 System - Computing in Industry.</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Exo:wght@300;400;500;600&family=Saira:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <div id="particles-js"></div>
+
+    <header class="dashboard-header">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='imagenes/logo.png') }}" alt="Logo" class="logo">
+        </div>
+        <div class="header-center">
+            <h1>Sales.</h1>
+        </div>
+        <div class="header-right">
+            <p>Welcome, {{ session['fullname'] }}.</p>
+        </div>
+    </header>
+
+    <div class="sidebar">
+        <ul>
+            {% if session.get('role') == 'owner' %}
+            
+                <li><a href="{{ url_for('owner_dashboard') }}"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="active"><a href="{{ url_for('sales') }}"><i class="fas fa-chart-line"></i><span>Sales</span></a></li>
+                <li><a href="{{ url_for('attendance') }}"><i class="fas fa-user-check"></i><span>Attendance</span></a></li>
+                <li><a href="{{ url_for('inventory') }}"><i class="fas fa-boxes"></i><span>Inventory</span></a></li>
+                <li><a href="{{ url_for('production') }}"><i class="fas fa-industry"></i><span>Production</span></a></li>
+                <li><a href="{{ url_for('monitoring') }}"><i class="fas fa-thermometer-half"></i><span>Monitoring</span></a></li>
+                <li><a href="{{ url_for('statistics') }}"><i class="fas fa-chart-bar"></i><span>Statistics</span></a></li>
+                <li><a href="{{ url_for('reports') }}"><i class="fas fa-file-alt"></i><span>Reports</span></a></li>
+                <li><a href="{{ url_for('alerts') }}"><i class="fas fa-bell"></i><span>Alerts</span></a></li>
+                <li><a href="{{ url_for('notices') }}"><i class="fas fa-bullhorn"></i><span>Notices</span></a></li>
+                <li><a href="{{ url_for('tickets') }}"><i class="fas fa-headset"></i><span>Tickets</span></a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+
+            {% elif session.get('role') == 'employee' %}
+            
+                <li><a href="{{ url_for('employee_dashboard') }}"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li class="active"><a href="{{ url_for('sales') }}"><i class="fas fa-chart-line"></i><span>Sales</span></a></li>
+                <li><a href="{{ url_for('production') }}"><i class="fas fa-industry"></i><span>Production</span></a></li>
+                <li><a href="{{ url_for('notices') }}"><i class="fas fa-bullhorn"></i><span>Notices</span></a></li>
+                <li><a href="{{ url_for('tickets') }}"><i class="fas fa-headset"></i><span>Tickets</span></a></li>
+                <li><a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+                
+            {% endif %}
+        </ul>
+    </div>
+
+    <div class="main-content sales-pos-layout">
+
+        <div class="product-selection-panel">
+            <h1>Plush catalog.</h1>
+            <p>Select a product to add to the sales receipt.</p>
+            <div class="sales-search-box">
+                <input type="text" id="searchInput" placeholder="Search by name, price, or stock...">
+            </div>
+            <div class="product-list-grid">
+                {% for product in products %}
+                <div class="product-card" data-id="{{ product.id }}" data-stock="{{ product.stock }}">
+                    <h3>{{ product.name }}</h3>
+                    <p>Price: ${{ "%.2f"|format(product.price) }}</p>
+                    <p class="stock-info">Stock: <span>{{ product.stock }}</span></p>
+
+                    <form action="{{ url_for('add_to_cart') }}" method="POST">
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        <button type="submit" class="add-to-cart-btn" {% if product.stock == 0 %}disabled{% endif %}>Add</button>
+                    </form>
+                </div>
+                {% endfor %}
+                {% if not products %}
+                <p class="no-products">There are no products available for sale.</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="sale-ticket-panel card">
+            <h2>Sales ticket.</h2>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages-container">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <table class="cart-table">
+                <thead>
+                    <tr>
+                        <th>Product.</th>
+                        <th>Qty.</th>
+                        <th>Unit price.</th>
+                        <th>Subt.</th>
+                        <th>Action.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if cart_items %}
+                        {% for item in cart_items %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td>${{ "%.2f"|format(item.price) }}</td>
+                            <td>${{ "%.2f"|format(item.subtotal) }}</td>
+                            <td>
+                                <form action="{{ url_for('remove_from_cart') }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="product_id" value="{{ item.id }}">
+                                    <button type="submit" class="remove-btn">X</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5">No products added yet.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+
+            <div class="summary-details">
+                <p>Subtotal: ${{ "%.2f"|format(cart_subtotal) }}</p>
+                <p>Taxes (15%): ${{ "%.2f"|format(cart_tax) }}</p>
+                <hr>
+                <h3>TOTAL: ${{ "%.2f"|format(cart_total) }}</h3>
+            </div>
+
+            <form action="{{ url_for('process_sale') }}" method="POST">
+                <button type="submit" class="login-btn" {% if not cart_items %}disabled{% endif %}>Process sale</button>
+            </form>
+
+            <p class="mt-2 text-center text-muted">
+                The sale will be registered in the name of {{ session['user'] }}.
+            </p>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        particlesJS('particles-js', {
+            "particles": {
+                "number": { "value": 80 },
+                "color": { "value": "#6a32e4" },
+                "shape": { "type": "polygon", "polygon": { "nb_sides": 6 } },
+                "opacity": { "value": 0.7, "random": true },
+                "size": { "value": 4, "random": true },
+                "line_linked": { "enable": true, "distance": 120, "color": "#6a32e4" },
+                "move": { "enable": true, "speed": 2 }
+            }
+        });
+
+        const sidebar = document.querySelector('.sidebar');
+        document.addEventListener('mousemove', e => {
+            if (e.clientX <= 10) sidebar.classList.add('open');
+            else if (e.clientX > 210) sidebar.classList.remove('open');
+        });
+    </script>
+
+    <script>
+    document.getElementById("searchInput").addEventListener("keyup", function () {
+        let searchTerm = this.value.toLowerCase();
+        let products = document.querySelectorAll(".product-card");
+
+        products.forEach(product => {
+            let text = product.innerText.toLowerCase();
+
+            if (text.includes(searchTerm)) {
+                product.style.display = "block";
+            } else {
+                product.style.display = "none";
+            }
+        });
+    });
+    </script>
+
+</body>
+</html>
